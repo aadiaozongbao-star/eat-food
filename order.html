@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>家庭点餐系统</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f5f5f5;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #333;
+    }
+    .box {
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        margin: auto;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    input {
+        width: 65%;
+        padding: 10px;
+        font-size: 16px;
+    }
+    button {
+        padding: 10px 14px;
+        margin-left: 5px;
+        cursor: pointer;
+    }
+    ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+    }
+    li {
+        background: #fafafa;
+        margin: 8px 0;
+        padding: 10px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .delete {
+        color: red;
+        cursor: pointer;
+    }
+
+    /* 提示动画 */
+    .toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 20px;
+        opacity: 0;
+        transition: 0.3s;
+    }
+    .toast.show {
+        opacity: 1;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🍱 家庭点餐系统</h1>
+
+<div class="box">
+    <input id="foodInput" placeholder="输入菜名，例如：宫保鸡丁"/>
+    <button onclick="addFood()">添加</button>
+
+    <ul id="foodList"></ul>
+</div>
+
+<div id="toast" class="toast">已添加</div>
+
+<script>
+let foods = JSON.parse(localStorage.getItem("foods") || "[]");
+
+// 提示音（浏览器内置 beep）
+function playSound() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 880; // 音调
+    gain.gain.value = 0.1;
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.start();
+    setTimeout(() => {
+        oscillator.stop();
+        ctx.close();
+    }, 150);
+}
+
+// 提示弹窗
+function showToast(text) {
+    const toast = document.getElementById("toast");
+    toast.innerText = text;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 1000);
+}
+
+function render() {
+    const list = document.getElementById("foodList");
+    list.innerHTML = "";
+
+    foods.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <span>${item}</span>
+            <span class="delete" onclick="removeFood(${index})">删除</span>
+        `;
+        list.appendChild(li);
+    });
+
+    localStorage.setItem("foods", JSON.stringify(foods));
+}
+
+function addFood() {
+    const input = document.getElementById("foodInput");
+    const value = input.value.trim();
+    if (!value) return;
+
+    foods.push(value);
+    input.value = "";
+
+    render();
+    playSound();
+    showToast("已添加：" + value);
+}
+
+function removeFood(index) {
+    foods.splice(index, 1);
+    render();
+    showToast("已删除");
+}
+
+render();
+</script>
+
+</body>
+</html>
